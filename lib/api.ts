@@ -1,9 +1,5 @@
 // Shared API plumbing: base URL, token storage key, and response helpers.
-const apiUrl =
-  process.env.NEXT_PUBLIC_API_URL ||
-  (process.env.NODE_ENV === 'production'
-    ? 'https://api.hextorq.tech/cloud/api'
-    : 'http://localhost:4000/api');
+const apiUrl = 'https://api.hextorq.tech/cloud/api';
 const TOKEN_KEY = 'hextorq_token';async function responseJson<T>(response: Response): Promise<T> {
   return (await response.json().catch(() => ({}))) as T;
 }
