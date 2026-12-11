@@ -38,7 +38,15 @@ export default function NotificationSettings() {
       setPreferences(data.preferences);
       setPermission(pushPermission());
       const subscription = await currentPushSubscription();
-      setDeviceActive(Boolean(subscription) && subscriptionMatchesKey(subscription, data.vapidPublicKey || ''));
+      const matchesCurrentKey = Boolean(subscription) && subscriptionMatchesKey(subscription, data.vapidPublicKey || '');
+      if (matchesCurrentKey && subscription) {
+        // A migration can preserve the browser subscription while the new
+        // backend has not seen this device yet. Re-register it silently; the
+        // permission prompt remains restricted to the explicit enable action.
+        const registered = data.devices.some((device) => device.endpoint === subscription.endpoint);
+        if (!registered) await subscribePushDevice(subscription);
+      }
+      setDeviceActive(matchesCurrentKey);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Unable to load notification settings');
     }
